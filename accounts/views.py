@@ -2,8 +2,9 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import ListView, UpdateView
 
 from .forms import ProfileForm, SignUpForm, UserAdminForm
@@ -16,8 +17,11 @@ def signup(request):
         return redirect("dashboard")
     form = SignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        form.save()  # role defaults to Staff; it is never taken from the form
-        messages.success(request, "Account created. You can now log in.")
+        form.save()  # the account starts switched off, and the role is never taken from the form
+        messages.success(
+            request,
+            "Your request has been sent. An administrator will activate your account, and then you can sign in.",
+        )
         return redirect("login")
     return render(request, "registration/signup.html", {"form": form})
 
@@ -57,3 +61,19 @@ class UserUpdateView(AdminRequiredMixin, SuccessMessageMixin, UpdateView):
         kwargs = super().get_form_kwargs()
         kwargs["acting_user"] = self.request.user
         return kwargs
+
+
+class UserApproveView(AdminRequiredMixin, View):
+    """POST-only. Switch on an account that is waiting for approval."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        user = get_object_or_404(User, pk=pk)
+        if user.is_active:
+            messages.info(request, f"{user.username} is already active.")
+        else:
+            user.is_active = True
+            user.save(update_fields=["is_active"])
+            messages.success(request, f"{user.username} approved. They can sign in now.")
+        return redirect("user_list")

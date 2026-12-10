@@ -44,7 +44,7 @@
       <a class="side-link {% if request.resolver_match.url_name == 'department_list' or request.resolver_match.url_name == 'department_edit' %}active{% endif %}" href="{% url 'department_list' %}"><i class="bi bi-diagram-3"></i>Departments</a>
       {% endif %}
       {% if user.is_hotel_admin %}
-      <a class="side-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}" href="{% url 'user_list' %}"><i class="bi bi-people"></i>Users</a>
+      <a class="side-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}" href="{% url 'user_list' %}"><i class="bi bi-people"></i>Users{% if pending_user_count %}<span class="badge text-bg-warning ms-auto" title="Access requests waiting for approval">{{ pending_user_count }}</span>{% endif %}</a>
       <a class="side-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}" href="{% url 'audit_log' %}"><i class="bi bi-shield-check"></i>Audit log</a>
       {% endif %}
 
@@ -82,7 +82,7 @@
     <main class="app-content">
 {% else %}
 <div class="auth-shell">
-  <a class="auth-brand" href="{% url 'login' %}"><img src="{% static 'img/logo.svg' %}" alt="">Hotel Finance</a>
+  <a class="auth-brand" href="{% url 'login' %}">{% include 'registration/_logo.html' %}Hotel Finance</a>
   <main class="auth-content">
 {% endif %}
       {% for message in messages %}

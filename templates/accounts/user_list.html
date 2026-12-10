@@ -2,7 +2,13 @@
 {% block title %}Users{% endblock %}
 {% block content %}
 <h1 class="h3 mb-1">Users</h1>
-<p class="text-body-secondary small">New people sign up as Staff. Change their role here when they need more access.</p>
+<p class="text-body-secondary small">New people request access and start switched off. Approve them here, and change their role when they need more than Staff access.</p>
+
+{% if pending_user_count %}
+<div class="alert alert-warning">
+  <i class="bi bi-person-exclamation me-1"></i><strong>{{ pending_user_count }}</strong> access request{{ pending_user_count|pluralize }} waiting for approval.
+</div>
+{% endif %}
 
 <div class="card">
   <div class="table-responsive">
@@ -23,9 +29,20 @@
             {% elif u.role == 'finance_manager' %}<span class="badge text-bg-primary">Finance Manager</span>
             {% else %}<span class="badge text-bg-secondary">Staff</span>{% endif %}
           </td>
-          <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-warning">Deactivated</span>{% endif %}</td>
+          <td>
+            {% if u.is_active %}<span class="badge text-bg-success">Active</span>
+            {% elif u.last_login is None %}<span class="badge text-bg-warning">Pending approval</span>
+            {% else %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}
+          </td>
           <td class="text-nowrap">{{ u.last_login|date:"Y-m-d H:i"|default:"Never" }}</td>
-          <td class="text-end"><a href="{% url 'user_edit' u.pk %}" class="btn btn-sm btn-outline-dark">Edit</a></td>
+          <td class="text-end text-nowrap">
+            {% if not u.is_active and u.last_login is None %}
+              <form method="post" action="{% url 'user_approve' u.pk %}" class="d-inline">{% csrf_token %}
+                <button class="btn btn-sm btn-success">Approve</button>
+              </form>
+            {% endif %}
+            <a href="{% url 'user_edit' u.pk %}" class="btn btn-sm btn-outline-dark">Edit</a>
+          </td>
         </tr>
       {% endfor %}
       </tbody>
