@@ -6,3 +6,5 @@ staticfiles/
 .venv/
 venv/
 .vscode/
+.env.local
+.vercel
